@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Represents a project or product order in the ERP system.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "customerName": { "type": "string" },
+        "place": { "type": "string" },
+        "contact": { "type": "string" },
+        "category": { "type": "string" },
+        "budget": { "type": "number" },
+        "discount": { "type": "number" },
+        "receivedAmount": { "type": "number" },
+        "expenses": { "type": "number" },
+        "status": { "type": "string" },
+        "expectedCompletionDate": { "type": "string", "format": "date" },
+        "actualCompletionDate": { "type": "string", "format": "date" },
+        "startedDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "components": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "source": { "type": "string" },
+              "rate": { "type": "number" },
+              "quantity": { "type": "number" },
+              "amount": { "type": "number" },
+              "status": { "type": "string", "enum": ["Ordered", "Delivered"] }
+            }
+          }
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "weight": { "type": "number" },
+              "completed": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "required": ["title", "customerName", "category", "budget", "status", "createdBy"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "Represents a component in the master inventory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "source": { "type": "string" },
+        "rate": { "type": "number" },
+        "quantity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["name", "rate", "quantity"]
+    },
+    "RoboticsStudent": {
+      "title": "Robotics Student",
+      "description": "Represents a student enrolled in a robotics course.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "place": { "type": "string" },
+        "standard": { "type": "string" },
+        "school": { "type": "string" },
+        "contact": { "type": "string" },
+        "courseType": { "type": "string" },
+        "duration": { "type": "string" },
+        "kitType": { "type": "string" },
+        "kitStatus": { "type": "string" },
+        "level": { "type": "string" },
+        "status": { "type": "string" },
+        "balance": { "type": "number" },
+        "receivedAmount": { "type": "number" },
+        "progress": { "type": "number" },
+        "enrolledAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["name", "level", "balance"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global application settings.",
+      "type": "object",
+      "properties": {
+        "courseFees": { "type": "object" },
+        "statusPresets": { "type": "array" },
+        "categories": { "type": "array" }
+      }
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notification for users.",
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "error", "success"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "read": { "type": "boolean" }
+      }
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Log of system actions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of all project orders."
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Collection of inventory components."
+    },
+    "/robotics/{studentId}": {
+      "schema": "RoboticsStudent",
+      "description": "Collection of robotics course students."
+    },
+    "/settings/global": {
+      "schema": "Settings",
+      "description": "Global configuration document."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Collection of system notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Collection of system audit logs."
+    }
+  }
+}

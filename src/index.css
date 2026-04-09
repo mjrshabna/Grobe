@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-surface: #f3faff;
+  --color-primary: #004655;
+  --color-primary-container: #005f73;
+  --color-on-primary: #ffffff;
+  --color-secondary: #00696c;
+  --color-secondary-container: #86f0f3;
+  --color-on-secondary-container: #006e70;
+  --color-tertiary: #603401;
+  --color-tertiary-container: #7c4b17;
+  --color-on-tertiary-container: #ffbf86;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-outline: #6f797c;
+  --color-outline-variant: #bfc8cc;
+  --color-surface-container-low: #e6f6ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-high: #d5ecf8;
+  --color-on-surface: #071e27;
+  --color-on-surface-variant: #3f484c;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-body;
+  }
+}
+
+.architectural-gradient {
+  background: linear-gradient(135deg, #004655 0%, #00696c 100%);
+}
+
+.glass-reveal {
+  backdrop-filter: blur(12px);
+  background: rgba(207, 230, 242, 0.15);
+}
+
+.financial-blur {
+  filter: blur(8px);
+  transition: filter 0.3s ease;
+}
+
+.reveal-group:hover .financial-blur {
+  filter: blur(0);
+}

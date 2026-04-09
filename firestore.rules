@@ -1,0 +1,162 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: orders
+// Document ID: orderId (e.g., CP010226)
+// Fields:
+//   - id: string (required) - Custom Order ID
+//   - title: string (required)
+//   - customerName: string (required)
+//   - category: string (required)
+//   - budget: number (required)
+//   - status: string (required)
+//   - createdBy: string (required) - UID of the creator
+//   - createdAt: timestamp (required)
+//
+// Collection: inventory
+// Document ID: itemId
+// Fields:
+//   - name: string (required)
+//   - rate: number (required)
+//   - quantity: number (required)
+//
+// Collection: robotics
+// Document ID: studentId
+// Fields:
+//   - studentName: string (required)
+//   - courseType: string (required)
+//   - totalFee: number (required)
+//
+// Collection: settings
+// Document ID: global
+// Fields:
+//   - courseFees: map
+//   - categories: list
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "shabnavpm@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.createdBy;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidString(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['title', 'customerName', 'category', 'budget', 'status', 'createdBy']) &&
+             isValidString(data.title, 1, 100) &&
+             isValidString(data.customerName, 1, 100) &&
+             data.budget is number && data.budget >= 0 &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['name', 'unitPrice', 'quantity']) &&
+             isValidString(data.name, 1, 100) &&
+             data.unitPrice is number && data.unitPrice >= 0 &&
+             data.quantity is number && data.quantity >= 0;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['name', 'level', 'balance']) &&
+             isValidString(data.name, 1, 100) &&
+             isValidString(data.level, 1, 50) &&
+             data.balance is number && data.balance >= 0;
+    }
+
+    function isValidOrderUpdate(data, existingData) {
+      return isValidOrder(data) && data.createdBy == existingData.createdBy;
+    }
+
+    function isValidStudentUpdate(data, existingData) {
+      return isValidStudent(data); // Add more checks if needed
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Users collection for RBAC
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin();
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data);
+      allow update: if (isAdmin() || isDocOwner()) && isValidOrderUpdate(request.resource.data, resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Inventory
+    match /inventory/{itemId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Robotics Students
+    match /robotics/{studentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidStudent(request.resource.data);
+      allow update: if (isAdmin() || isDocOwner()) && isValidStudent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Settings
+    match /settings/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Info Pages (Publicly readable, admin writable)
+    match /info_pages/{pageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Demo Requests (Publicly writable, admin readable)
+    match /demo_requests/{requestId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
